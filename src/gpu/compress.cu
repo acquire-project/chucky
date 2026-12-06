@@ -297,22 +297,24 @@ codec_layout_compute(struct codec_layout* l,
     case CODEC_NONE:
       break;
     case CODEC_LZ4_NON_STANDARD:
-      NVCOMP(Fail,
-             nvcompBatchedLZ4CompressGetTempSizeAsync(
-               l->inputs,
-               l->block_bytes,
-               nvcompBatchedLZ4CompressDefaultOpts,
-               &l->temp,
-               batch_size * chunk_bytes));
+      NVCOMP(
+        Fail,
+        nvcompBatchedLZ4CompressGetTempSize(l->inputs,
+                                            l->block_bytes,
+                                            nvcompBatchedLZ4CompressDefaultOpts,
+                                            &l->temp,
+                                            batch_size * chunk_bytes,
+                                            nullptr));
       break;
     case CODEC_ZSTD:
       NVCOMP(Fail,
-             nvcompBatchedZstdCompressGetTempSizeAsync(
+             nvcompBatchedZstdCompressGetTempSize(
                l->inputs,
                l->block_bytes,
                nvcompBatchedZstdCompressDefaultOpts,
                &l->temp,
-               batch_size * chunk_bytes));
+               batch_size * chunk_bytes,
+               nullptr));
       break;
     default:
       return 1;

@@ -205,7 +205,7 @@ jobs:
       fail-fast: false
       matrix:
         cuda:
-          - { major: 13, version: 13.2.1 }
+          - { major: 13, version: 13.5.0 }
           - { major: 12, version: 12.8.1 }
     name: gpu-tests (cuda${{ matrix.cuda.major }})
     env:
@@ -218,6 +218,11 @@ jobs:
 
       - name: Build image (CUDA ${{ matrix.cuda.version }})
         run: docker compose build test
+
+      - name: Verify native H100 kernels
+        run: |
+          docker compose run --rm --no-deps test cuobjdump --list-elf \
+            build/src/gpu/libtranspose.a | grep -F '.sm_90.cubin'
 
       - name: Build and test (GPU, CUDA ${{ matrix.cuda.version }})
         run: docker compose run --rm test

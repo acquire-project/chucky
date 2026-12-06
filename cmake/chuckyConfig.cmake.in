@@ -28,7 +28,7 @@ find_dependency(aws-c-s3 CONFIG)
 
 if(@CHUCKY_ENABLE_GPU@)
     find_dependency(CUDAToolkit 12.8)
-    find_dependency(Nvcomp)
+    find_dependency(Nvcomp 6.0)
 endif()
 
 set(CMAKE_MODULE_PATH "${_chucky_orig_module_path}")

@@ -361,11 +361,12 @@ test_compress_lz4_roundtrip(void)
       nvcompBatchedLZ4DecompressDefaultOpts;
     {
       nvcompStatus_t status =
-        nvcompBatchedLZ4DecompressGetTempSizeAsync(n_chunks,
-                                                   chunk_bytes,
-                                                   decomp_opts,
-                                                   &temp_bytes,
-                                                   n_chunks * chunk_bytes);
+        nvcompBatchedLZ4DecompressGetTempSize(n_chunks,
+                                              chunk_bytes,
+                                              decomp_opts,
+                                              &temp_bytes,
+                                              n_chunks * chunk_bytes,
+                                              (cudaStream_t)stream);
       CHECK(Fail2, status == nvcompSuccess);
     }
 
