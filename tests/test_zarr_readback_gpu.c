@@ -144,11 +144,11 @@ main(void)
     snprintf(command,
              sizeof(command),
              "uv run \"" SOURCE_DIR "/tests/validate_zarr.py\" \"%s\" %d %d %d",
-             tmpdir,
+             TEST_TMPDIR_VAR,
              NT,
              NY,
              NX);
-    if (system(command) != 0) {
+    if (test_run_with_tmpdir(command, tmpdir) != 0) {
       log_error("Python validation failed; output preserved at %s", tmpdir);
       error = 1;
     }

@@ -159,13 +159,13 @@ main(void)
   snprintf(command,
            sizeof(command),
            "uv run \"" SOURCE_DIR "/tests/validate_ngff_readback.py\""
-           " \"%s\" %d %d %d %zu",
-           tmpdir,
+           " -- \"%s\" %d %d %d %zu",
+           TEST_TMPDIR_VAR,
            NT,
            NY,
            NX,
            written);
-  CHECK(Done, system(command) == 0);
+  CHECK(Done, test_run_with_tmpdir(command, tmpdir) == 0);
   err = 0;
 Done:
   if (tmpdir[0]) {

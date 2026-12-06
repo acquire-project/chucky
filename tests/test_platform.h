@@ -5,8 +5,10 @@
 
 #ifdef _WIN32
 #define NULL_DEV "NUL"
+#define TEST_TMPDIR_VAR "%CHUCKY_TEST_DIR%"
 #else
 #define NULL_DEV "/dev/null"
+#define TEST_TMPDIR_VAR "$CHUCKY_TEST_DIR"
 #endif
 
 // Create a unique temporary directory. Writes the path into buf.
@@ -17,6 +19,9 @@ test_tmpdir_create(char* buf, size_t cap);
 // Recursively remove a directory tree (rm -rf equivalent).
 int
 test_tmpdir_remove(const char* path);
+
+int
+test_run_with_tmpdir(const char* command, const char* path);
 
 // Create a single directory (no mode argument — ignored on Windows).
 int

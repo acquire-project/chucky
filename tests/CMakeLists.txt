@@ -221,7 +221,10 @@ add_gpu_test_exe(test_cross_validate test_cross_validate.c LINKS CUDA::cuda_driv
 # Test platform utilities
 add_test_lib(test_platform test_platform.h test_platform.common.c)
 add_platform_sources(test_platform)
-target_link_libraries(test_platform PUBLIC Threads::Threads platform)
+target_link_libraries(test_platform PUBLIC Threads::Threads platform PRIVATE platform_io)
+if(UNIX)
+    add_test_exe(test_tmpdir test_tmpdir.c test_platform chucky_log)
+endif()
 
 # Shared test data generation library
 add_test_lib(test_data test_data.c test_data.h)

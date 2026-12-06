@@ -1,5 +1,7 @@
 #include "test_platform.h"
 
+#include "platform/platform_io.h"
+
 #include <errno.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -11,20 +13,22 @@
 int
 test_tmpdir_create(char* buf, size_t cap)
 {
-  const char* tmpl = "/tmp/test_XXXXXX";
-  size_t len = strlen(tmpl);
-  if (len + 1 > cap)
-    return -1;
-  memcpy(buf, tmpl, len + 1);
-  return mkdtemp(buf) ? 0 : -1;
+  const char* parent = getenv("TMPDIR");
+  if (!parent || !*parent)
+    parent = "/tmp";
+  const char* slash = parent[strlen(parent) - 1] == '/' ? "" : "/";
+  int len = snprintf(buf, cap, "%s%stest_XXXXXX", parent, slash);
+  if (len >= 0 && (size_t)len < cap && mkdtemp(buf))
+    return 0;
+  if (cap)
+    buf[0] = '\0';
+  return -1;
 }
 
 int
 test_tmpdir_remove(const char* path)
 {
-  char cmd[4200];
-  snprintf(cmd, sizeof(cmd), "rm -rf '%s'", path);
-  return system(cmd);
+  return platform_remove_tree(path);
 }
 
 int
