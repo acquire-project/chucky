@@ -14,6 +14,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define MULTISCALE_STORE "multiscale.zarr"
+#define HCS_STORE "hcs.zarr"
+
 static char tmpdir[512];
 
 static int
@@ -163,8 +166,8 @@ main(void)
 
   // Write stores
   char ms_path[1024], hcs_path[1024];
-  snprintf(ms_path, sizeof(ms_path), "%s/multiscale.zarr", tmpdir);
-  snprintf(hcs_path, sizeof(hcs_path), "%s/hcs.zarr", tmpdir);
+  snprintf(ms_path, sizeof(ms_path), "%s/" MULTISCALE_STORE, tmpdir);
+  snprintf(hcs_path, sizeof(hcs_path), "%s/" HCS_STORE, tmpdir);
 
   CHECK(Fail, write_multiscale_store(ms_path) == 0);
   log_info("wrote multiscale store: %s", ms_path);
@@ -179,10 +182,10 @@ main(void)
            sizeof(cmd),
            "uv run \"" SOURCE_DIR
            "/tests/validate_ome_ngff.py\" \"%s\":multiscale \"%s\":plate",
-           ms_path,
-           hcs_path);
+           TEST_TMPDIR_VAR "/" MULTISCALE_STORE,
+           TEST_TMPDIR_VAR "/" HCS_STORE);
   log_info("running: %s", cmd);
-  int rc = system(cmd);
+  int rc = test_run_with_tmpdir(cmd, tmpdir);
   CHECK(Fail, rc == 0);
 
   log_info("PASS: all stores validated");
