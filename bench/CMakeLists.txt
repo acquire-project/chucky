@@ -107,7 +107,12 @@ endif()
 
 add_bench(test_bench_coverage test_bench_coverage.c bench_util Zstd::Zstd)
 add_test(NAME test-bench_coverage COMMAND test_bench_coverage)
-add_bench(bench_buffered_writer bench_buffered_writer.c bench_util)
+add_library(camera_source STATIC camera_source.c camera_source.h)
+target_link_libraries(camera_source PRIVATE warnings platform)
+add_bench(bench_buffered_writer bench_buffered_writer.c bench_util camera_source)
+add_bench(test_camera_source test_camera_source.c camera_source)
+add_test(NAME test-camera_source COMMAND test_camera_source)
+set_tests_properties(test-camera_source PROPERTIES TIMEOUT 30)
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
@@ -128,6 +133,13 @@ if(Python3_Interpreter_FOUND)
         list(APPEND MEASUREMENT_BACKENDS gpu)
     endif()
     foreach(backend IN LISTS MEASUREMENT_BACKENDS)
+        add_test(
+            NAME test-camera_replay_${backend}
+            COMMAND
+                ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_camera_replay.py
+                $<TARGET_FILE:bench_buffered_writer> ${backend}
+        )
         add_test(
             NAME test-bench_image_readback_${backend}
             COMMAND
