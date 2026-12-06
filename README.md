@@ -46,7 +46,7 @@ copied in bulk.
 **Full (GPU) build:**
 
 - **CUDA Toolkit** (12.8+) — CUDA runtime and nvcc compiler
-- [**nvcomp**][nvcomp] (5.x) — NVIDIA compression library for GPU-accelerated
+- [**nvCOMP**][nvcomp] (6.0+) — NVIDIA compression library for GPU-accelerated
   codecs
 - NVIDIA GPU with 8+ GB VRAM (16+ GB recommended for multiscale workloads)
 
@@ -60,8 +60,9 @@ copied in bulk.
   interoperability tests. GPU Blosc encoding uses nvCOMP.
 - **CMake** (3.18+) + **Ninja** — build system
 
-The default build targets SM 100 (Blackwell). For other GPUs, set
-`CMAKE_CUDA_ARCHITECTURES` at configure time.
+The default GPU build includes native code for SM 89 (Ada), SM 90 (Hopper,
+including H100), and SM 100 (Blackwell), plus PTX for newer GPUs. To choose
+other targets, set `CMAKE_CUDA_ARCHITECTURES` at configure time.
 
 ### Build
 

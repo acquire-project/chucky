@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
 # CUDA major.minor.patch tag of the nvidia/cuda base image. SM 100 (Blackwell)
-# requires CUDA 12.8+; default is 13.2.1. Override with --build-arg to target
+# requires CUDA 12.8+; default is 13.5.0. Override with --build-arg to target
 # CUDA 12 (e.g. CUDA_VERSION=12.8.1 CUDA_MAJOR=12).
-ARG CUDA_VERSION=13.2.1
+ARG CUDA_VERSION=13.5.0
 FROM nvidia/cuda:${CUDA_VERSION}-devel-ubuntu24.04
 # Re-declare ARGs needed in subsequent layers; they are reset by FROM.
 ARG CUDA_MAJOR=13
-ARG NVCOMP_VERSION=5.3.0.16
+ARG NVCOMP_VERSION=6.1.0.15
 
 # Avoid interactive prompts during package install
 ENV DEBIAN_FRONTEND=noninteractive

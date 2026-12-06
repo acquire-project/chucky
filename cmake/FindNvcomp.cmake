@@ -15,9 +15,20 @@ find_library(
     PATH_SUFFIXES lib lib/${CUDAToolkit_VERSION_MAJOR}
 )
 
+if(EXISTS "${NVCOMP_INCLUDE_DIR}/nvcomp/version.h")
+    file(
+        STRINGS "${NVCOMP_INCLUDE_DIR}/nvcomp/version.h"
+        _nvcomp_version
+        REGEX "^#define NVCOMP_VER_(MAJOR|MINOR|PATCH|BUILD) [0-9]+$"
+    )
+    list(TRANSFORM _nvcomp_version REPLACE "^.* " "")
+    list(JOIN _nvcomp_version "." Nvcomp_VERSION)
+endif()
+
 find_package_handle_standard_args(
     Nvcomp
-    REQUIRED_VARS NVCOMP_LIBRARY NVCOMP_INCLUDE_DIR
+    REQUIRED_VARS NVCOMP_LIBRARY NVCOMP_INCLUDE_DIR Nvcomp_VERSION
+    VERSION_VAR Nvcomp_VERSION
 )
 
 if(Nvcomp_FOUND AND NOT TARGET nvcomp::nvcomp)

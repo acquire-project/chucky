@@ -56,13 +56,15 @@
           cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DBUILD_STATIC_LIBS=ON" ];
         });
         zstdStatic = pkgs.zstd.override { enableStatic = true; };
-        nvcomp53 = pkgs.cudaPackages_13_2.nvcomp.overrideAttrs (_: {
-          version = "5.3.0.16";
-          src = pkgs.fetchurl {
-            url = "https://developer.download.nvidia.com/compute/nvcomp/redist/nvcomp/linux-x86_64/nvcomp-linux-x86_64-5.3.0.16_cuda13-archive.tar.xz";
-            hash = "sha256-LDb1r2PDfkr+E9FPkS6EEw5qBfB7BmVHs+AoxMpUyGY=";
+        withNvcomp = cudaPackages: cudaPackages.override (args: {
+          manifests = args.manifests // {
+            nvcomp = pkgs.lib.importJSON (builtins.fetchurl {
+              url = "https://developer.download.nvidia.com/compute/nvcomp/redist/redistrib_6.1.0.json";
+              sha256 = "sha256-aFOtzUqc/b10/AuPATiJx1mt0pl2sY37whbIjjf2+u0=";
+            });
           };
         });
+        cuda13 = withNvcomp pkgs.cudaPackages_13_5;
 
         commonBuildInputs = with pkgs; [
           c-blosc
@@ -83,14 +85,14 @@
           s2n-tls
         ];
         # GPU build inputs are parameterized by CUDA version. The devshell and
-        # the default `chucky` package use CUDA 13.2 (Blackwell-era). A
+        # the default `chucky` package use CUDA 13.5 (Blackwell-era). A
         # CUDA 12.9 variant (`chucky-cuda12`) is also emitted for downstream
         # consumers that pin the older toolkit.
         mkGpuBuildInputs =
-          cudaPackages: nvcomp: with pkgs; [
+          cudaPackages: with pkgs; [
             cudaPackages.cudatoolkit
-            nvcomp
-            nvcomp.static
+            cudaPackages.nvcomp
+            cudaPackages.nvcomp.static
             llvmPackages.openmp
           ];
 
@@ -103,11 +105,12 @@
         mkChucky =
           {
             variant, # "gpu" | "cpu"
-            cudaPackages ? pkgs.cudaPackages_13_2,
+            cudaPackages ? cuda13,
             pname ? null,
           }:
           let
             isGpu = variant == "gpu";
+            stdenv = if isGpu then cudaPackages.backendStdenv else pkgs.stdenv;
             resolvedPname =
               if pname != null then
                 pname
@@ -116,14 +119,14 @@
               else
                 "chucky-cpu";
           in
-          pkgs.stdenv.mkDerivation {
+          stdenv.mkDerivation {
             pname = resolvedPname;
             version = "0.1.0";
             src = self;
 
             nativeBuildInputs = commonNativeBuildInputs;
             buildInputs =
-              commonBuildInputs ++ pkgs.lib.optionals isGpu (mkGpuBuildInputs cudaPackages cudaPackages.nvcomp);
+              commonBuildInputs ++ pkgs.lib.optionals isGpu (mkGpuBuildInputs cudaPackages);
 
             cmakeFlags = [
               "-DCHUCKY_ENABLE_GPU=${if isGpu then "ON" else "OFF"}"
@@ -145,17 +148,16 @@
         formatter = pkgs.nixfmt-tree;
 
         packages = {
-          # Default GPU package is CUDA 13.2.
+          # Default GPU package is CUDA 13.5.
           chucky = mkChucky { variant = "gpu"; };
           # Explicit per-CUDA aliases for downstream consumers.
           chucky-cuda13 = mkChucky {
             variant = "gpu";
-            cudaPackages = pkgs.cudaPackages_13_2;
             pname = "chucky-cuda13";
           };
           chucky-cuda12 = mkChucky {
             variant = "gpu";
-            cudaPackages = pkgs.cudaPackages_12;
+            cudaPackages = withNvcomp pkgs.cudaPackages_12;
             pname = "chucky-cuda12";
           };
           chucky-cpu = mkChucky { variant = "cpu"; };
@@ -184,7 +186,7 @@
               neocmakelsp
               nixd
               llvmPackages.llvm # llvm-profdata, llvm-cov for coverage
-              cudaPackages_13_2.nsight_systems
+              cuda13.nsight_systems
               perf
               tmux
               tokei
@@ -194,7 +196,7 @@
               uv
             ]);
 
-          buildInputs = commonBuildInputs ++ (mkGpuBuildInputs pkgs.cudaPackages_13_2 nvcomp53);
+          buildInputs = commonBuildInputs ++ mkGpuBuildInputs cuda13;
         };
       }
     );
